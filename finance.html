@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1e6a5c">
+<meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="財務收支">
@@ -223,11 +226,90 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
   #ledger-body td:first-child{position:sticky;left:0;background:var(--surface);}
   #toast-msg{bottom:calc(84px + env(safe-area-inset-bottom)) !important;}
 }
+
+/* ===== App 風格版面（手機） ===== */
+.tab-ico,.more-btn,.m-only,#more-sheet,#more-backdrop{display:none;}
+@media (max-width:560px){
+  html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain;}
+  body{padding-inline:0;padding-block:0 calc(88px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;}
+  .wrap{padding-inline:14px;}
+  .d-only{display:none;}
+  .m-only{display:inline;}
+  /* 頂部列：固定、標題 + 資產總計 */
+  .top{
+    position:sticky;top:0;z-index:40;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;
+    gap:10px;margin:0 -14px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:var(--bg);border-bottom:1px solid var(--border);
+  }
+  .top h1{font-size:1.35rem;letter-spacing:.01em;}
+  .top .asof{display:none;}
+  .total-card{width:auto;min-width:0;padding:6px 12px;border-radius:14px;text-align:right;box-shadow:none;}
+  .total-card .label{font-size:.6rem;}
+  .total-card .value{font-size:1.02rem;margin-top:0;}
+  /* 卡片：更圓、更輕 */
+  .card{border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .card h2{font-size:1.05rem;}
+  section.panel{gap:14px;}
+  section.panel.active{animation:panelIn .22s ease;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .acct{border-radius:16px;}
+  /* 底部分頁列：圖示 + 文字 */
+  nav.tabs{
+    display:flex;align-items:stretch;justify-content:space-around;gap:0;overflow:visible;
+    background:var(--surface);border-width:1px 0 0;border-radius:0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 20px -12px rgba(0,0,0,.28);
+  }
+  nav.tabs button{
+    flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:6px 2px;border-radius:14px;background:transparent;color:var(--text-faint);
+    font-size:.68rem;font-weight:600;transition:color .15s,transform .1s;
+  }
+  nav.tabs button.active{background:transparent;color:var(--accent);}
+  nav.tabs button:active{transform:scale(.92);}
+  nav.tabs button[data-tab="split"],nav.tabs button[data-tab="ledger"],nav.tabs button[data-tab="settings"]{display:none;}
+  nav.tabs .more-btn{display:flex;}
+  nav.tabs .tab-ico{display:block;width:25px;height:25px;}
+  nav.tabs button.active .tab-ico{stroke-width:2.2;}
+  nav.tabs .tab-label{white-space:nowrap;}
+  /* 「更多」底部選單 */
+  #more-backdrop{display:block;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;}
+  #more-backdrop.open{opacity:1;pointer-events:auto;}
+  #more-sheet{
+    display:block;position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);
+    border-radius:22px 22px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px -10px rgba(0,0,0,.35);
+  }
+  #more-sheet.open{transform:none;}
+  .sheet-grab{width:38px;height:4px;border-radius:4px;background:var(--border);margin:2px auto 10px;}
+  #more-sheet button{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:none;background:transparent;color:var(--text);
+    font:inherit;padding:14px 8px;border-radius:0;border-bottom:1px solid var(--border);box-shadow:none;
+  }
+  #more-sheet button:last-child{border-bottom:none;}
+  #more-sheet button:active{background:var(--surface-2);}
+  #more-sheet .tab-ico{display:block;width:26px;height:26px;color:var(--accent);flex:none;}
+  #more-sheet b{display:block;font-size:.98rem;}
+  #more-sheet em{display:block;font-style:normal;font-size:.76rem;color:var(--text-faint);margin-top:1px;}
+  .btn:active,.tag-btn:active{transform:scale(.97);}
+  #toast-msg{bottom:calc(96px + env(safe-area-inset-bottom)) !important;}
+}
+
+/* ===== 說明文字收合 ===== */
+.sub.is-collapsed{display:none;}
+.card h2.sub-closed{margin-bottom:12px;}
+.sub-toggle{
+  display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;
+  vertical-align:middle;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text-faint);font:italic 700 .78rem/1 Georgia,serif;cursor:pointer;padding:0;
+}
+.sub-toggle[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent);}
+@media (max-width:560px){.sub-toggle{width:28px;height:28px;font-size:.86rem;}}
 </style>
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>財務收支紀錄</h1>
+      <h1><span class="d-only">財務收支紀錄</span><span class="m-only" id="screen-title">總覽</span></h1>
       <div class="asof"><span id="asof-text"></span>資料僅儲存在這個瀏覽器，請勿清除瀏覽器資料，換裝置請先「匯出備份」再「匯入」</div>
     </div>
     <div class="total-card">
@@ -237,14 +319,22 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
   </div>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="dashboard" class="active">總覽</button>
-    <button data-tab="split">薪轉試算</button>
-    <button data-tab="card">刷卡明細</button>
-    <button data-tab="stock">永豐交易</button>
-    <button data-tab="misc">其他收支</button>
-    <button data-tab="ledger">月記帳</button>
-    <button data-tab="settings">設定</button>
+    <button data-tab="dashboard" data-title="總覽" class="active"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="tab-label" data-short="總覽">總覽</span></button>
+    <button data-tab="split" data-title="薪轉試算"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg><span class="tab-label" data-short="薪轉試算">薪轉試算</span></button>
+    <button data-tab="card" data-title="刷卡明細"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg><span class="tab-label" data-short="刷卡">刷卡明細</span></button>
+    <button data-tab="stock" data-title="永豐交易"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="tab-label" data-short="永豐">永豐交易</span></button>
+    <button data-tab="misc" data-title="其他收支"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3.5-3.5M17 17H4l3.5 3.5"/></svg><span class="tab-label" data-short="收支">其他收支</span></button>
+    <button data-tab="ledger" data-title="月記帳"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="tab-label" data-short="月記帳">月記帳</span></button>
+    <button data-tab="settings" data-title="設定"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tab-label" data-short="設定">設定</span></button>
+    <button type="button" class="more-btn" id="tab-more" aria-haspopup="dialog"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="tab-label">更多</span></button>
   </nav>
+  <div id="more-backdrop"></div>
+  <div id="more-sheet" role="dialog" aria-label="更多功能">
+    <div class="sheet-grab"></div>
+    <button type="button" data-goto="ledger"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><b>月記帳</b><em>每月結算、查看歷史餘額</em></span></button>
+    <button type="button" data-goto="split"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/></svg><span><b>薪轉試算</b><em>薪水進來怎麼分流</em></span></button>
+    <button type="button" data-goto="settings"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span><b>設定</b><em>固定支出、備份與匯入</em></span></button>
+  </div>
 
   <section class="panel active" id="panel-dashboard">
     <div class="card">
@@ -918,6 +1008,10 @@ function doSave(){
 function activateTab(tab){
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===tab); });
   document.querySelectorAll('section.panel').forEach(function(p){ p.classList.toggle('active', p.id==='panel-'+tab); });
+  var mb=document.getElementById('tab-more');
+  if(mb) mb.classList.toggle('active', ['split','ledger','settings'].indexOf(tab)>=0);
+  var tt=document.getElementById('screen-title'), cur=document.querySelector('#tabs button[data-tab="'+tab+'"]');
+  if(tt && cur) tt.textContent = cur.getAttribute('data-title') || tt.textContent;
 }
 document.getElementById('tabs').addEventListener('click', function(ev){
   var btn = ev.target.closest('button[data-tab]');
@@ -1813,6 +1907,45 @@ if(pendingBillIds || pendingStockIds || pendingMiscIds){
 }
 })();
 
+
+// ---------- 手機版：「更多」選單 ----------
+(function(){
+  var more=document.getElementById('tab-more'), sheet=document.getElementById('more-sheet'), bd=document.getElementById('more-backdrop');
+  if(!more||!sheet||!bd) return;
+  function openSheet(){ sheet.classList.add('open'); bd.classList.add('open'); }
+  function closeSheet(){ sheet.classList.remove('open'); bd.classList.remove('open'); }
+  more.addEventListener('click', openSheet);
+  bd.addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function(ev){
+    var b=ev.target.closest('button[data-goto]'); if(!b) return;
+    closeSheet();
+    var t=document.querySelector('#tabs button[data-tab="'+b.dataset.goto+'"]');
+    if(t){ t.click(); window.scrollTo(0,0); }
+  });
+  document.getElementById('tabs').addEventListener('click', function(ev){
+    if(ev.target.closest('button[data-tab]')) window.scrollTo(0,0);
+  });
+})();
+
+// ---------- 說明文字預設收合，點標題旁的 i 展開 ----------
+(function(){
+  var KEEP = {'net-month-sub':1,'dash-ledger-sub':1};   // 這兩個是動態資訊，維持顯示
+  document.querySelectorAll('.card .sub').forEach(function(sub){
+    var h = sub.previousElementSibling;
+    if(!h || !/^H[23]$/.test(h.tagName) || (sub.id && KEEP[sub.id])) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'sub-toggle'; btn.textContent = 'i';
+    btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','顯示說明'); btn.title = '顯示說明';
+    sub.classList.add('is-collapsed'); h.classList.add('sub-closed');
+    btn.addEventListener('click', function(){
+      var open = sub.classList.toggle('is-collapsed') === false;
+      h.classList.toggle('sub-closed', !open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? '收合說明' : '顯示說明');
+    });
+    h.appendChild(btn);
+  });
+})();
 </script>
 
 </body>
