@@ -187,6 +187,13 @@ table tbody tr:hover{background:var(--surface-2);}
 .ledger-detail-grid .row:last-child{border-bottom:none;}
 
 /* ===== 手機版調整 ===== */
+/* iPhone Safari 的月份/日期欄位不吃 width:100%，會比其他欄位寬而超出畫面 */
+input[type="month"],input[type="date"]{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;
+  min-height:46px;text-align:left;
+}
+input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;}
+
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 @media (max-width:560px){
   body{padding-inline:12px;padding-block:14px calc(84px + env(safe-area-inset-bottom));}
