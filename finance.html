@@ -316,12 +316,15 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
 .tx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
 .tx:last-child{border-bottom:none;}
 .tx-main{min-width:0;flex:1;}
+.tx-title .hint{white-space:nowrap;}
+.tx-btns{display:flex;align-items:center;gap:2px;}
 .tx-title{font-size:.92rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;}
 .tx-title .hint{font-size:.74rem;}
 .tx-meta{font-size:.74rem;color:var(--text-faint);margin-top:2px;}
 .tx-side{display:flex;align-items:center;gap:4px;flex:none;text-align:right;}
 .tx-side .amt{font-weight:700;font-size:.92rem;white-space:nowrap;}
 @media (max-width:560px){
+  .tx-side.col{flex-direction:column;align-items:flex-end;gap:0;}
   .tbl-scroll{overflow:visible;}
   #ledger-table,#ledger-table tbody{display:block;min-width:0;width:100%;}
   #ledger-table thead{display:none;}
@@ -1271,12 +1274,12 @@ function renderCardPending(){
   months.forEach(function(mo){
     var sub = groups[mo].reduce(function(s,t){return s+(Number(t.amount)||0);},0);
     var hasL = !!(state.ledger||[]).find(function(e){return e.month===mo;});
-    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單（'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期，'+mo+' 扣款）</b><span class="num" style="font-weight:700;">NT$ '+fmt(sub)+'</span></div>';
+    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單</b><span class="num" style="font-weight:700;white-space:nowrap;flex:none;">NT$ '+fmt(sub)+'</span></div><div class="hint" style="margin-top:2px;">'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期・'+mo+' 扣款</div>';
     groups[mo].forEach(function(t){
       if(billedEditId===t.id){ html += cardEditForm(t,false); }
       else { html += setRow(escapeHtml(t.desc||'（未命名）')+' '+cardBadge(t.card),(t.date||''),'NT$ '+fmt(t.amount),'<button class="tag-btn neutral" data-edmon="'+t.id+'">編輯</button><button class="tag-btn" data-act="del-card" data-id="'+t.id+'">刪除</button>'); }
     });
-    html += '<div style="margin-top:10px;"><button class="btn" data-bill="'+mo+'">結算 '+mo+' 帳單，帶入 '+mo+' 月記帳</button></div>'+
+    html += '<div style="margin-top:10px;"><button class="btn" data-bill="'+mo+'">結算 '+mo+' 帳單</button></div>'+
       '<div class="hint" style="margin-top:6px;">'+(hasL
         ? mo+' 已有月記帳：刷卡明細 NT$'+fmt(sub)+' 會直接累加進該月的信用卡費（固定支出與分期不重複加）'
         : mo+' 還沒有月記帳：會帶入表單（刷卡明細 NT$'+fmt(sub)+'＋信用卡固定支出 NT$'+fmt(cfTotal)+'＋分期本期 NT$'+fmt(instTotal)+'＝NT$'+fmt(sub+cfTotal+instTotal)+'），確認後按「儲存」建立該月記帳，分期才扣一期')+'</div></div>';
@@ -1309,7 +1312,7 @@ function renderCardBilled(){
   var html='';
   Object.keys(groups).sort().reverse().slice(0,12).forEach(function(mo){
     var sub = groups[mo].reduce(function(s,t){return s+(Number(t.amount)||0);},0);
-    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單（'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期，'+mo+' 扣款）</b><span class="num" style="font-weight:700;">NT$ '+fmt(sub)+'</span></div>'+
+    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單</b><span class="num" style="font-weight:700;white-space:nowrap;flex:none;">NT$ '+fmt(sub)+'</span></div><div class="hint" style="margin-top:2px;">'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期・'+mo+' 扣款</div>'+
       (function(){ var le=(state.ledger||[]).find(function(e){return e.month===mo;}); if(!le) return '<div class="hint" style="margin-top:4px;">'+mo+' 尚無月記帳</div>'; var cr=Number(le.credit)||0; return '<div class="hint" style="margin-top:4px;">對帳：'+mo+' 月記帳信用卡費 NT$'+fmt(cr)+' ＝ 明細 NT$'+fmt(sub)+' ＋ 其餘 NT$'+fmt(cr-sub)+'</div>'; })();
     groups[mo].forEach(function(t){
       if(billedEditId===t.id){ html += cardEditForm(t,true); }
@@ -2061,7 +2064,7 @@ if(document.getElementById('s-change-data-dir')){
 function setRow(title, meta, amt, btns, amtStyle){
   return '<div class="tx"><div class="tx-main"><div class="tx-title">'+title+'</div>'+
     (meta?'<div class="tx-meta">'+meta+'</div>':'')+'</div>'+
-    '<div class="tx-side"><span class="amt num"'+(amtStyle?' style="'+amtStyle+'"':'')+'>'+amt+'</span>'+btns+'</div></div>';
+    '<div class="tx-side'+((btns.match(/<button/g)||[]).length>=2?' col':'')+'"><span class="amt num"'+(amtStyle?' style="'+amtStyle+'"':'')+'>'+amt+'</span>'+((btns.match(/<button/g)||[]).length>=2?'<span class="tx-btns">'+btns+'</span>':btns)+'</div></div>';
 }
 function setBtn(act,id,label,title){return '<button class="tag-btn" data-act="'+act+'" data-id="'+id+'"'+(title?' title="'+title+'"':'')+'>'+label+'</button>';}
 function renderFixedList(){
