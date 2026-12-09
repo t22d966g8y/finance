@@ -163,13 +163,15 @@ section.panel.active{display:flex;}
 .split-line{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.88rem;}
 .split-line + .split-line{margin-top:6px;}
 .split-line .to{font-weight:700;}
-.split-line .amt{font-weight:700;font-variant-numeric:tabular-nums;}
+.split-line{gap:10px;}
+.split-line .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;}
 .list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
 .list-item:last-child{border-bottom:none;}
 .list-item .name{font-size:.86rem;}
 .list-item .amt{font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;}
 .item-edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;}
 .item-edit input{flex:1 1 120px;}
+.item-edit input,.item-edit select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;min-width:0;}
 table{width:100%;border-collapse:collapse;font-size:.82rem;table-layout:fixed;}
 table th,table td{padding:7px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;}
 table th:first-child,table td:first-child{text-align:left;}
@@ -220,7 +222,10 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
   .btn{padding:13px 18px;font-size:.95rem;}
   .tag-btn{padding:9px 10px;font-size:.8rem;}
   .list-item{flex-wrap:wrap;}
-  .item-edit input{flex:1 1 100%;}
+  .item-edit input,.item-edit select{font-size:16px;padding:11px 12px;}
+  .item-edit input{flex:1 1 100%;max-width:none !important;}
+  .item-edit select{flex:1 1 100%;max-width:none !important;}
+  .item-edit .btn{flex:1 1 100%;}
   #ledger-table{table-layout:auto;min-width:440px;}
   #ledger-table th,#ledger-table td{padding:10px 6px;font-size:.8rem;}
   #ledger-body td:first-child{position:sticky;left:0;background:var(--surface);}
@@ -305,6 +310,36 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
 }
 .sub-toggle[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent);}
 @media (max-width:560px){.sub-toggle{width:28px;height:28px;font-size:.86rem;}}
+
+/* ===== 清單與歷史記帳（手機友善） ===== */
+.tx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.tx:last-child{border-bottom:none;}
+.tx-main{min-width:0;flex:1;}
+.tx-title{font-size:.92rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;}
+.tx-title .hint{font-size:.74rem;}
+.tx-meta{font-size:.74rem;color:var(--text-faint);margin-top:2px;}
+.tx-side{display:flex;align-items:center;gap:4px;flex:none;text-align:right;}
+.tx-side .amt{font-weight:700;font-size:.92rem;white-space:nowrap;}
+@media (max-width:560px){
+  .tbl-scroll{overflow:visible;}
+  #ledger-table,#ledger-table tbody{display:block;min-width:0;width:100%;}
+  #ledger-table thead{display:none;}
+  #ledger-table tr[data-id]{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start;
+    background:var(--surface-2);border-radius:16px;padding:14px;margin-bottom:10px;
+  }
+  #ledger-table tr[data-id].is-open{border-radius:16px 16px 0 0;margin-bottom:0;}
+  #ledger-table td{display:block;padding:0;border:none;text-align:left;white-space:normal;overflow:visible;font-size:.95rem;}
+  #ledger-table td.lg-month{order:1;font-weight:700;font-size:1.02rem;align-self:center;}
+  #ledger-table td.lg-act{order:2;justify-self:end;align-self:center;}
+  #ledger-table td[data-label]{order:3;}
+  #ledger-table td[data-label]::before{content:attr(data-label);display:block;font-size:.68rem;color:var(--text-faint);font-weight:600;margin-bottom:1px;}
+  #ledger-body td:first-child{position:static;background:transparent;}
+  #ledger-table tr.ledger-detail-row{display:block;background:var(--surface-2);border-top:1px dashed var(--border);border-radius:0 0 16px 16px;padding:6px 14px 14px;margin-bottom:10px;}
+  #ledger-table tr.ledger-detail-row td{display:block;width:100%;background:transparent;padding:0;}
+  .ledger-detail-grid{grid-template-columns:1fr;gap:0;}
+  .ledger-detail-grid .row{padding:8px 0;font-size:.88rem;}
+}
 </style>
 <div class="wrap">
   <div class="top">
@@ -1165,6 +1200,12 @@ document.getElementById('split-to-ledger').addEventListener('click', function(){
 
 // ---------- card transactions ----------
 var CARD_COLORS = {'國泰世華':'var(--cathay)','中國信託':'#3a6fb0'};
+function txRow(t, badge, metaTail, delAct){
+  return '<div class="tx"><div class="tx-main"><div class="tx-title">'+escapeHtml(t.desc||'（未命名）')+' '+badge+'</div>'+
+    '<div class="tx-meta">'+(t.date||'')+(metaTail?' ・ '+metaTail:'')+'</div></div>'+
+    '<div class="tx-side"><span class="amt num">NT$ '+fmt(t.amount)+'</span>'+
+    (delAct?'<button class="tag-btn" data-act="'+delAct+'" data-id="'+t.id+'">刪除</button>':'')+'</div></div>';
+}
 function cardBadge(name){
   name = name || '國泰世華';
   var color = CARD_COLORS[name] || 'var(--text-dim)';
@@ -1176,9 +1217,7 @@ function renderCardPending(){
   document.getElementById('c-pending-total').textContent = 'NT$ '+fmt(total);
   var html='';
   pending.forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+cardBadge(t.card)+'</span>'+
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">NT$ '+fmt(t.amount)+'</span>'+
-      '<button class="tag-btn" data-act="del-card" data-id="'+t.id+'">刪除</button></span></div>';
+    html += txRow(t, cardBadge(t.card), '', 'del-card');
   });
   document.getElementById('c-pending-list').innerHTML = html || '<div class="hint">目前沒有尚未出帳的刷卡紀錄</div>';
   var cfTotal = cardFixedTotal(state.settings);
@@ -1194,8 +1233,7 @@ function renderCardBilled(){
   var billed = (state.cardTransactions||[]).filter(function(t){return t.billedMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
   var html='';
   billed.slice(0,30).forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+cardBadge(t.card)+' <span class="hint">（'+t.billedMonth+' 出帳）</span></span>'+
-      '<span class="amt num">NT$ '+fmt(t.amount)+'</span></div>';
+    html += txRow(t, cardBadge(t.card), t.billedMonth+' 出帳', '');
   });
   document.getElementById('c-billed-list').innerHTML = html || '<div class="hint">尚無已出帳紀錄</div>';
 }
@@ -1255,9 +1293,7 @@ function renderStockPending(){
   document.getElementById('st-pending-total').textContent = (net<0?'－':'')+'NT$ '+fmt(Math.abs(net));
   var html='';
   pending.forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+stockTypeBadge(t.type)+'</span>'+
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">NT$ '+fmt(t.amount)+'</span>'+
-      '<button class="tag-btn" data-act="del-stock" data-id="'+t.id+'">刪除</button></span></div>';
+    html += txRow(t, stockTypeBadge(t.type), '', 'del-stock');
   });
   document.getElementById('st-pending-list').innerHTML = html || '<div class="hint">目前沒有尚未結算的永豐帳戶異動</div>';
   var hintEl = document.getElementById('st-settle-hint');
@@ -1271,8 +1307,7 @@ function renderStockSettled(){
   var settled = (state.stockTransactions||[]).filter(function(t){return t.settledMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
   var html='';
   settled.slice(0,30).forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+stockTypeBadge(t.type)+' <span class="hint">（'+t.settledMonth+' 結算）</span></span>'+
-      '<span class="amt num">NT$ '+fmt(t.amount)+'</span></div>';
+    html += txRow(t, stockTypeBadge(t.type), t.settledMonth+' 結算', '');
   });
   document.getElementById('st-settled-list').innerHTML = html || '<div class="hint">尚無已結算紀錄</div>';
 }
@@ -1334,9 +1369,7 @@ function renderMiscPending(){
   document.getElementById('mi-pending-total').textContent = '收入 NT$'+fmt(incomeTotal)+' ／ 支出 NT$'+fmt(expenseTotal);
   var html='';
   pending.forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+miscTypeBadge(t.type)+'</span>'+
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">NT$ '+fmt(t.amount)+'</span>'+
-      '<button class="tag-btn" data-act="del-misc" data-id="'+t.id+'">刪除</button></span></div>';
+    html += txRow(t, miscTypeBadge(t.type), '', 'del-misc');
   });
   document.getElementById('mi-pending-list').innerHTML = html || '<div class="hint">目前沒有尚未結算的額外收支</div>';
   var hintEl = document.getElementById('mi-settle-hint');
@@ -1350,8 +1383,7 @@ function renderMiscSettled(){
   var settled = (state.miscTransactions||[]).filter(function(t){return t.settledMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
   var html='';
   settled.slice(0,30).forEach(function(t){
-    html += '<div class="list-item"><span class="name">'+(t.date||'')+'　'+escapeHtml(t.desc||'（未命名）')+' '+miscTypeBadge(t.type)+' <span class="hint">（'+t.settledMonth+' 結算）</span></span>'+
-      '<span class="amt num">NT$ '+fmt(t.amount)+'</span></div>';
+    html += txRow(t, miscTypeBadge(t.type), t.settledMonth+' 結算', '');
   });
   document.getElementById('mi-settled-list').innerHTML = html || '<div class="hint">尚無已結算紀錄</div>';
 }
@@ -1515,13 +1547,13 @@ function renderLedgerTable(){
   rows.slice().reverse().forEach(function(r){
     var e = r.entry;
     var expanded = expandedLedgerIds[e.id];
-    html += '<tr data-id="'+e.id+'">' +
-      '<td>'+e.month+'</td>' +
-      '<td class="num" style="color:var(--cathay);font-weight:700;">'+fmt(r.balances.cathay)+'</td>' +
-      '<td class="num" style="color:var(--changhwa);font-weight:700;">'+fmt(r.balances.changhwa)+'</td>' +
-      '<td class="num" style="color:var(--yfy);font-weight:700;">'+fmt(r.balances.yfy)+'</td>' +
-      '<td class="num" style="color:var(--scsb);font-weight:700;">'+fmt(r.balances.scsb)+'</td>' +
-      '<td><button class="tag-btn neutral" data-act="toggle" data-id="'+e.id+'">'+(expanded?'收起':'詳細')+'</button></td>' +
+    html += '<tr data-id="'+e.id+'"'+(expanded?' class="is-open"':'')+'>' +
+      '<td class="lg-month">'+e.month+'</td>' +
+      '<td class="num" data-label="國泰餘額" style="color:var(--cathay);font-weight:700;">'+fmt(r.balances.cathay)+'</td>' +
+      '<td class="num" data-label="彰銀餘額" style="color:var(--changhwa);font-weight:700;">'+fmt(r.balances.changhwa)+'</td>' +
+      '<td class="num" data-label="永豐餘額" style="color:var(--yfy);font-weight:700;">'+fmt(r.balances.yfy)+'</td>' +
+      '<td class="num" data-label="上海餘額" style="color:var(--scsb);font-weight:700;">'+fmt(r.balances.scsb)+'</td>' +
+      '<td class="lg-act"><button class="tag-btn neutral" data-act="toggle" data-id="'+e.id+'">'+(expanded?'收起':'詳細')+'</button></td>' +
       '</tr>';
     if(expanded){
       html += '<tr class="ledger-detail-row" data-detail-id="'+e.id+'"><td colspan="6"><div class="ledger-detail-grid">' +
@@ -1716,12 +1748,16 @@ if(document.getElementById('s-change-data-dir')){
 }
 
 // ---------- settings: fixed items ----------
+function setRow(title, meta, amt, btns, amtStyle){
+  return '<div class="tx"><div class="tx-main"><div class="tx-title">'+title+'</div>'+
+    (meta?'<div class="tx-meta">'+meta+'</div>':'')+'</div>'+
+    '<div class="tx-side"><span class="amt num"'+(amtStyle?' style="'+amtStyle+'"':'')+'>'+amt+'</span>'+btns+'</div></div>';
+}
+function setBtn(act,id,label,title){return '<button class="tag-btn" data-act="'+act+'" data-id="'+id+'"'+(title?' title="'+title+'"':'')+'>'+label+'</button>';}
 function renderFixedList(){
   var html = '';
   state.settings.fixedItems.forEach(function(it){
-    html += '<div class="list-item"><span class="name">'+escapeHtml(it.name)+'</span>' +
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">NT$ '+fmt(it.amount)+'</span>' +
-      '<button class="tag-btn" data-act="del-fixed" data-id="'+it.id+'">刪除</button></span></div>';
+    html += setRow(escapeHtml(it.name),'','NT$ '+fmt(it.amount),setBtn('del-fixed',it.id,'刪除'));
   });
   document.getElementById('fixed-list').innerHTML = html || '<div class="hint">尚無項目</div>';
 }
@@ -1747,9 +1783,7 @@ document.getElementById('fixed-list').addEventListener('click', function(ev){
 function renderCardFixedList(){
   var html = '';
   (state.settings.cardFixedItems||[]).forEach(function(it){
-    html += '<div class="list-item"><span class="name">'+escapeHtml(it.name)+' '+cardBadge(it.card)+'</span>' +
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">NT$ '+fmt(it.amount)+'</span>' +
-      '<button class="tag-btn" data-act="del-cardfixed" data-id="'+it.id+'">刪除</button></span></div>';
+    html += setRow(escapeHtml(it.name)+' '+cardBadge(it.card),'','NT$ '+fmt(it.amount),setBtn('del-cardfixed',it.id,'刪除'));
   });
   document.getElementById('cardfixed-list').innerHTML = html || '<div class="hint">尚無項目</div>';
 }
@@ -1779,12 +1813,11 @@ function renderInstallmentList(){
   (state.settings.installments||[]).forEach(function(it){
     var remaining = Number(it.remainingMonths)||0;
     var done = remaining<=0;
-    html += '<div class="list-item"><span class="name">'+escapeHtml(it.name)+' '+cardBadge(it.card)+
-      ' <span class="hint">（每期 NT$'+fmt(it.monthlyAmount)+'，'+(done?'已繳清':'剩 '+remaining+' / '+fmt(it.totalMonths)+' 期')+'）</span></span>' +
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num" style="color:'+(done?'var(--text-faint)':'var(--text)')+'">NT$ '+fmt(done?0:it.monthlyAmount)+'</span>' +
-      '<button class="tag-btn" data-act="inst-dec" data-id="'+it.id+'" title="剩餘期數 −1">期數 −1</button>' +
-      '<button class="tag-btn" data-act="inst-inc" data-id="'+it.id+'" title="剩餘期數 +1">+1</button>' +
-      '<button class="tag-btn" data-act="del-installment" data-id="'+it.id+'">刪除</button></span></div>';
+    html += setRow(escapeHtml(it.name)+' '+cardBadge(it.card),
+      '每期 NT$'+fmt(it.monthlyAmount)+' ・ '+(done?'已繳清':'剩 '+remaining+' / '+fmt(it.totalMonths)+' 期'),
+      'NT$ '+fmt(done?0:it.monthlyAmount),
+      setBtn('inst-dec',it.id,'−1','剩餘期數 −1')+setBtn('inst-inc',it.id,'+1','剩餘期數 +1')+setBtn('del-installment',it.id,'刪除'),
+      'color:'+(done?'var(--text-faint)':'var(--text)'));
   });
   document.getElementById('installment-list').innerHTML = html || '<div class="hint">尚無分期項目</div>';
 }
@@ -1825,9 +1858,7 @@ document.getElementById('installment-list').addEventListener('click', function(e
 function renderAnnualList(){
   var html = '';
   state.settings.annualItems.forEach(function(it){
-    html += '<div class="list-item"><span class="name">'+escapeHtml(it.name)+' <span class="hint">(年繳 NT$ '+fmt(it.annual)+')</span></span>' +
-      '<span style="display:flex;align-items:center;gap:8px;"><span class="amt num">月攤 NT$ '+fmt(it.annual/12)+'</span>' +
-      '<button class="tag-btn" data-act="del-annual" data-id="'+it.id+'">刪除</button></span></div>';
+    html += setRow(escapeHtml(it.name),'年繳 NT$ '+fmt(it.annual),'月攤 NT$ '+fmt(it.annual/12),setBtn('del-annual',it.id,'刪除'));
   });
   document.getElementById('annual-list').innerHTML = html || '<div class="hint">尚無項目</div>';
 }
