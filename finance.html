@@ -181,6 +181,7 @@ table tbody tr:hover{background:var(--surface-2);}
 .hint{font-size:.76rem;color:var(--text-faint);line-height:1.5;}
 .tag-btn{background:none;border:none;color:var(--bad);cursor:pointer;font-size:.72rem;padding:4px 6px;white-space:nowrap;}
 .tag-btn.confirming{font-weight:700;background:var(--cathay-soft);border-radius:6px;}
+.settled-form{background:var(--surface-2);border-radius:14px;padding:12px;margin:8px 0;}
 .tag-btn.neutral{color:var(--accent);}
 .status-msg{font-size:.78rem;color:var(--good);min-height:1em;}
 .status-msg.err{color:var(--bad);}
@@ -449,7 +450,7 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
         <div>
           <h2>尚未出帳</h2>
-          <div class="sub">還沒被銀行扣款的刷卡金額，會反映在總覽的「預估可用餘額」</div>
+          <div class="sub">依各卡「結帳日」自動分到實際扣款的月記帳月份（例如 11/21～12/20 的消費，1 月扣款，記在 1 月月記帳），每期各自結算（週期在設定頁調整）</div>
         </div>
         <div style="text-align:right;">
           <div class="hint">尚未出帳合計</div>
@@ -457,15 +458,11 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
         </div>
       </div>
       <div id="c-pending-list" style="margin-top:10px;"></div>
-      <div style="margin-top:14px;">
-        <button class="btn" id="c-settle">結算為信用卡費，帶入本月記帳</button>
-      </div>
-      <div class="hint" id="c-settle-hint" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
       <h2>已出帳歷史</h2>
-      <div class="sub">已經結算進月記帳的刷卡紀錄，僅供查閱</div>
+      <div class="sub">已經結算進月記帳的刷卡紀錄，依月記帳月份分組（最近 12 期）；若結算錯月份，可改記入其他月份（只改標記，月記帳金額不動）；「退回未出帳」則會把金額從月記帳扣回；單筆編輯可自行決定是否同步調整</div>
       <div id="c-billed-list"></div>
     </div>
   </section>
@@ -522,7 +519,7 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
 
     <div class="card">
       <h2>已結算歷史</h2>
-      <div class="sub">已經結算進月記帳的永豐帳戶異動，僅供查閱</div>
+      <div class="sub">已經結算進月記帳的永豐帳戶異動，可新增、編輯、刪除；異動會同步調整該月月記帳的永豐支出／收入</div>
       <div id="st-settled-list"></div>
     </div>
   </section>
@@ -577,7 +574,7 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
 
     <div class="card">
       <h2>已結算歷史</h2>
-      <div class="sub">已經結算進月記帳的額外收支，僅供查閱</div>
+      <div class="sub">已經結算進月記帳的額外收支，可新增、編輯、刪除；異動會同步調整該月月記帳的額外收入／其他生活雜支</div>
       <div id="mi-settled-list"></div>
     </div>
   </section>
@@ -761,6 +758,18 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
     </div>
 
     <div class="card">
+      <h2>信用卡帳單週期</h2>
+      <div class="sub">依結帳日把刷卡紀錄自動分到「實際扣款月份」，月記帳月份就是扣款月份：例如結帳日 21 號，11/21～12/20 的消費（12 月結帳期）記在 2027-01 月記帳，1 月 7 日扣款。結帳日當天的消費算入下一期</div>
+      <div class="grid2" style="margin-top:8px;">
+        <div class="field"><label>國泰世華 結帳日</label><input id="cyc-cathay-cut" type="number" inputmode="numeric" min="1" max="31"></div>
+        <div class="field"><label>國泰世華 繳款截止日</label><input id="cyc-cathay-due" type="number" inputmode="numeric" min="1" max="31"></div>
+        <div class="field"><label>中國信託 結帳日</label><input id="cyc-ctbc-cut" type="number" inputmode="numeric" min="1" max="31"></div>
+        <div class="field"><label>中國信託 繳款截止日</label><input id="cyc-ctbc-due" type="number" inputmode="numeric" min="1" max="31"></div>
+      </div>
+      <div style="margin-top:12px;"><button class="btn secondary" id="cyc-save">儲存帳單週期</button></div>
+    </div>
+
+    <div class="card">
       <h2>年度固定費用（月攤，轉入彰化銀行）</h2>
       <div class="sub">牌照稅、燃料稅、保險等年繳項目，系統自動除以 12 算出月攤金額</div>
       <div id="annual-list"></div>
@@ -805,6 +814,12 @@ input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-dat
         <input id="s-import-file" type="file" accept="application/json" hidden>
       </div>
       <div class="hint" id="s-import-hint" style="margin-top:8px;"></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="hint">資料校正檔（進階）：套用一份別人（或我）產生的 .json 校正檔，只會修改檔內列出的刷卡明細與月記帳欄位，其他資料不動，套用前請先匯出備份</div>
+        <button class="btn secondary" id="s-patch-btn" style="margin-top:8px;">套用校正檔</button>
+        <input id="s-patch-file" type="file" accept="application/json" hidden>
+        <div class="hint" id="s-patch-hint" style="margin-top:8px;white-space:pre-line;"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -1211,32 +1226,153 @@ function cardBadge(name){
   var color = CARD_COLORS[name] || 'var(--text-dim)';
   return '<span class="hint" style="color:'+color+';font-weight:700;">［'+escapeHtml(name)+'］</span>';
 }
+var CARD_CYCLE_DEFAULT = {'國泰世華':{cutoff:21,due:7}, '中國信託':{cutoff:25,due:13}};
+function cardCycle(card){
+  var c = (state.settings.cardCycles||{})[card] || CARD_CYCLE_DEFAULT[card] || {cutoff:21,due:7};
+  return {cutoff:Number(c.cutoff)||21, due:Number(c.due)||7};
+}
+function billDueMonth(t){
+  var p = String(t.date||'').split('-'); var y=Number(p[0]), m=Number(p[1]), d=Number(p[2]);
+  if(!y||!m) return currentMonthStr();
+  var c = cardCycle(t.card||'國泰世華');
+  if(d>=c.cutoff){ m++; }          // 結帳日當天起算入下一期（該期帳單的結帳月）
+  if(c.due<c.cutoff){ m++; }       // 繳款日在下個月；月記帳月份 = 實際扣款月份
+  while(m>12){ m-=12; y++; }
+  return y+'-'+(m<10?'0'+m:m);
+}
+function billStmtMonth(ledgerMonth, card){
+  var c = cardCycle(card||'國泰世華'); var p=ledgerMonth.split('-'); var y=Number(p[0]), m=Number(p[1]);
+  if(c.due<c.cutoff) m--;
+  while(m<1){ m+=12; y--; }
+  return y+'-'+(m<10?'0'+m:m);
+}
+function renderCycleInputs(){
+  var a=cardCycle('國泰世華'), b=cardCycle('中國信託');
+  var set=function(id,v){var el=document.getElementById(id); if(el && document.activeElement!==el) el.value=v;};
+  set('cyc-cathay-cut',a.cutoff); set('cyc-cathay-due',a.due); set('cyc-ctbc-cut',b.cutoff); set('cyc-ctbc-due',b.due);
+}
+document.getElementById('cyc-save').addEventListener('click', function(){
+  var g=function(id){return Number(document.getElementById(id).value)||0;};
+  var v=[g('cyc-cathay-cut'),g('cyc-cathay-due'),g('cyc-ctbc-cut'),g('cyc-ctbc-due')];
+  if(v.some(function(x){return x<1||x>31;})){ toast('請填 1～31 的日期'); return; }
+  state.settings.cardCycles = {'國泰世華':{cutoff:v[0],due:v[1]}, '中國信託':{cutoff:v[2],due:v[3]}};
+  scheduleSave(); renderAll(); toast('已儲存帳單週期');
+});
 function renderCardPending(){
+  renderCycleInputs();
   var pending = (state.cardTransactions||[]).filter(function(t){return !t.billedMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
   var total = pending.reduce(function(s,t){return s+(Number(t.amount)||0);},0);
   document.getElementById('c-pending-total').textContent = 'NT$ '+fmt(total);
+  var groups = {};
+  pending.forEach(function(t){ var k=billDueMonth(t); (groups[k]=groups[k]||[]).push(t); });
+  var months = Object.keys(groups).sort();
+  var cfTotal = cardFixedTotal(state.settings), instTotal = installmentTotal(state.settings);
   var html='';
-  pending.forEach(function(t){
-    html += txRow(t, cardBadge(t.card), '', 'del-card');
+  months.forEach(function(mo){
+    var sub = groups[mo].reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+    var hasL = !!(state.ledger||[]).find(function(e){return e.month===mo;});
+    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單（'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期，'+mo+' 扣款）</b><span class="num" style="font-weight:700;">NT$ '+fmt(sub)+'</span></div>';
+    groups[mo].forEach(function(t){
+      if(billedEditId===t.id){ html += cardEditForm(t,false); }
+      else { html += setRow(escapeHtml(t.desc||'（未命名）')+' '+cardBadge(t.card),(t.date||''),'NT$ '+fmt(t.amount),'<button class="tag-btn neutral" data-edmon="'+t.id+'">編輯</button><button class="tag-btn" data-act="del-card" data-id="'+t.id+'">刪除</button>'); }
+    });
+    html += '<div style="margin-top:10px;"><button class="btn" data-bill="'+mo+'">結算 '+mo+' 帳單，帶入 '+mo+' 月記帳</button></div>'+
+      '<div class="hint" style="margin-top:6px;">'+(hasL
+        ? mo+' 已有月記帳：刷卡明細 NT$'+fmt(sub)+' 會直接累加進該月的信用卡費（固定支出與分期不重複加）'
+        : mo+' 還沒有月記帳：會帶入表單（刷卡明細 NT$'+fmt(sub)+'＋信用卡固定支出 NT$'+fmt(cfTotal)+'＋分期本期 NT$'+fmt(instTotal)+'＝NT$'+fmt(sub+cfTotal+instTotal)+'），確認後按「儲存」建立該月記帳，分期才扣一期')+'</div></div>';
   });
   document.getElementById('c-pending-list').innerHTML = html || '<div class="hint">目前沒有尚未出帳的刷卡紀錄</div>';
-  var cfTotal = cardFixedTotal(state.settings);
-  var instTotal = installmentTotal(state.settings);
-  var hintEl = document.getElementById('c-settle-hint');
-  if(cfTotal>0 || instTotal>0){
-    hintEl.textContent = '按下「結算」會再加上「信用卡固定支出」NT$'+fmt(cfTotal)+'＋「分期付款本期應繳」NT$'+fmt(instTotal)+'（設定頁可調整），本次結算共 NT$'+fmt(total+cfTotal+instTotal)+'，一起帶入本月信用卡費欄位';
-  } else {
-    hintEl.textContent = '';
-  }
+}
+function twoStep(btn, hint, run){
+  if(btn.dataset.armed){ clearTimeout(btn._t); delete btn.dataset.armed; run(); return; }
+  btn.dataset.armed='1'; btn._orig=btn.textContent; btn.textContent='再按一次確認'; btn.classList.add('confirming');
+  toast(hint);
+  btn._t=setTimeout(function(){ delete btn.dataset.armed; btn.textContent=btn._orig; btn.classList.remove('confirming'); },5000);
+}
+var billedEditId = null;
+function cardEditForm(t, billed){
+  var opts = ['國泰世華','中國信託'].map(function(c){return '<option value="'+c+'"'+(c===(t.card||'國泰世華')?' selected':'')+'>'+c+'</option>';}).join('');
+  return '<div class="settled-form"><div class="grid2">'+
+    '<div class="field"><label>日期</label><input data-ed="date" type="date" value="'+escapeHtml(t.date||'')+'"></div>'+
+    '<div class="field"><label>商家／說明</label><input data-ed="desc" type="text" value="'+escapeHtml(t.desc||'')+'"></div>'+
+    '<div class="field"><label>金額</label><input data-ed="amount" type="number" inputmode="decimal" value="'+escapeHtml(String(t.amount))+'"></div>'+
+    '<div class="field"><label>刷卡銀行</label><select data-ed="card">'+opts+'</select></div>'+
+    (billed?'<div class="field"><label>記入的月記帳月份</label><input type="month" data-ed="month" value="'+t.billedMonth+'"></div>':'')+
+    '</div>'+
+    (billed?'<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:.82rem;"><input type="checkbox" data-ed-adj style="width:auto;margin-top:3px;"><span>同步調整月記帳的信用卡費（舊金額從原月份扣掉、新金額加進新月份；只是標錯月份或說明、金額原本就記對時，請不要勾）</span></label>':'')+
+    '<div style="margin-top:10px;display:flex;gap:8px;"><button class="btn" data-edsave="'+t.id+'">儲存</button><button class="btn secondary" data-edcancel="1">取消</button></div></div>';
 }
 function renderCardBilled(){
   var billed = (state.cardTransactions||[]).filter(function(t){return t.billedMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  var groups = {};
+  billed.forEach(function(t){ (groups[t.billedMonth]=groups[t.billedMonth]||[]).push(t); });
   var html='';
-  billed.slice(0,30).forEach(function(t){
-    html += txRow(t, cardBadge(t.card), t.billedMonth+' 出帳', '');
+  Object.keys(groups).sort().reverse().slice(0,12).forEach(function(mo){
+    var sub = groups[mo].reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+    html += '<div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><b>'+mo+' 月記帳帳單（'+billStmtMonth(mo,groups[mo][0].card)+' 結帳期，'+mo+' 扣款）</b><span class="num" style="font-weight:700;">NT$ '+fmt(sub)+'</span></div>'+
+      (function(){ var le=(state.ledger||[]).find(function(e){return e.month===mo;}); if(!le) return '<div class="hint" style="margin-top:4px;">'+mo+' 尚無月記帳</div>'; var cr=Number(le.credit)||0; return '<div class="hint" style="margin-top:4px;">對帳：'+mo+' 月記帳信用卡費 NT$'+fmt(cr)+' ＝ 明細 NT$'+fmt(sub)+' ＋ 其餘 NT$'+fmt(cr-sub)+'</div>'; })();
+    groups[mo].forEach(function(t){
+      if(billedEditId===t.id){ html += cardEditForm(t,true); }
+      else { html += setRow(escapeHtml(t.desc||'（未命名）')+' '+cardBadge(t.card),(t.date||''),'NT$ '+fmt(t.amount),'<button class="tag-btn neutral" data-edmon="'+t.id+'">編輯</button>'); }
+    });
+    html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">'+
+      '<input type="month" data-mv-month="'+mo+'" value="'+mo+'" style="font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);min-width:0;">'+
+      '<button class="tag-btn neutral" data-mv="'+mo+'">整組改標記月份（金額不動）</button>'+
+      '<button class="tag-btn" data-unbill="'+mo+'">退回未出帳</button></div></div>';
   });
   document.getElementById('c-billed-list').innerHTML = html || '<div class="hint">尚無已出帳紀錄</div>';
 }
+document.getElementById('c-billed-list').addEventListener('click', function(ev){
+  var em = ev.target.closest('button[data-edmon]'), es = ev.target.closest('button[data-edsave]'), ec = ev.target.closest('button[data-edcancel]');
+  if(em){ billedEditId = em.dataset.edmon; renderCardBilled(); return; }
+  if(ec){ billedEditId = null; renderCardBilled(); return; }
+  if(es){
+    var t = (state.cardTransactions||[]).find(function(x){return x.id===es.dataset.edsave;}); if(!t) return;
+    var box = document.getElementById('c-billed-list');
+    var g = function(f){return box.querySelector('[data-ed="'+f+'"]').value;};
+    var nd=g('date'), ndesc=g('desc').trim(), namt=Number(g('amount')), ncard=g('card'), nm=g('month');
+    var adj = box.querySelector('[data-ed-adj]').checked;
+    if(!nd || !namt || !nm){ toast('請填寫日期、金額與月份'); return; }
+    var oldAmt = Number(t.amount)||0;
+    var oldE = (state.ledger||[]).find(function(e){return e.month===t.billedMonth;});
+    var newE = (state.ledger||[]).find(function(e){return e.month===nm;});
+    if(adj){
+      if(!newE){ toast(nm+' 還沒有月記帳，請先建立，或取消勾選「同步調整」'); return; }
+      if(oldE) oldE.credit = Math.max(0,(Number(oldE.credit)||0)-oldAmt);
+      newE.credit = (Number(newE.credit)||0)+namt;
+    }
+    var oldM = t.billedMonth;
+    t.date=nd; t.desc=ndesc; t.amount=namt; t.card=ncard; t.billedMonth=nm;
+    var msg = '已儲存，月記帳金額未動';
+    if(adj){
+      if(oldM===nm){ var dlt=namt-oldAmt; msg = dlt===0 ? '已儲存。金額與月份都沒改，所以月記帳沒有變化' : '已儲存，'+nm+' 月記帳信用卡費 '+(dlt>0?'+':'')+fmt(dlt); }
+      else msg = '已儲存，'+oldM+' 月記帳信用卡費 −'+fmt(oldAmt)+'、'+nm+' 月記帳 +'+fmt(namt);
+    }
+    billedEditId = null; scheduleSave(); renderAll(); toast(msg);
+    return;
+  }
+  var mv = ev.target.closest('button[data-mv]'), ub = ev.target.closest('button[data-unbill]');
+  if(!mv && !ub) return;
+  var mo = (mv||ub).dataset.mv || (ub&&ub.dataset.unbill);
+  var items = (state.cardTransactions||[]).filter(function(t){return t.billedMonth===mo;});
+  var sub = items.reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  var oldE = (state.ledger||[]).find(function(e){return e.month===mo;});
+  if(ub){
+    twoStep(ub,'將 '+mo+' 的 '+items.length+' 筆（NT$'+fmt(sub)+'）退回尚未出帳，並從 '+mo+' 月記帳扣回；5 秒內再按一次確認',function(){
+      if(oldE) oldE.credit = Math.max(0,(Number(oldE.credit)||0)-sub);
+      items.forEach(function(t){ t.billedMonth = null; });
+      scheduleSave(); renderAll(); toast('已退回尚未出帳');
+    });
+    return;
+  }
+  var inp = document.querySelector('#c-billed-list input[data-mv-month="'+mo+'"]');
+  var nm = inp && inp.value;
+  if(!nm || nm===mo){ toast('請先選擇不同的月份'); return; }
+  twoStep(mv,'將 '+items.length+' 筆（NT$'+fmt(sub)+'）的標記從 '+mo+' 改成 '+nm+'（只改標記，月記帳金額不動）；5 秒內再按一次確認',function(){
+    items.forEach(function(t){ t.billedMonth = nm; });
+    scheduleSave(); renderAll(); toast('已改記入 '+nm+'，月記帳金額未動');
+  });
+});
 document.getElementById('c-add').addEventListener('click', function(){
   var date = document.getElementById('c-date').value;
   var desc = document.getElementById('c-desc').value.trim();
@@ -1252,6 +1388,21 @@ document.getElementById('c-add').addEventListener('click', function(){
   renderAll();
 });
 document.getElementById('c-pending-list').addEventListener('click', function(ev){
+  var bb = ev.target.closest('button[data-bill]');
+  if(bb){ settleBill(bb.dataset.bill); return; }
+  var pem = ev.target.closest('button[data-edmon]'), pes = ev.target.closest('button[data-edsave]'), pec = ev.target.closest('button[data-edcancel]');
+  if(pem){ billedEditId = pem.dataset.edmon; renderCardPending(); return; }
+  if(pec){ billedEditId = null; renderCardPending(); return; }
+  if(pes){
+    var pt = (state.cardTransactions||[]).find(function(x){return x.id===pes.dataset.edsave;}); if(!pt) return;
+    var pbox = document.getElementById('c-pending-list');
+    var pg = function(f){return pbox.querySelector('[data-ed="'+f+'"]').value;};
+    var pd=pg('date'), pa=Number(pg('amount'));
+    if(!pd || !pa){ toast('請填寫日期與金額'); return; }
+    pt.date=pd; pt.desc=pg('desc').trim(); pt.amount=pa; pt.card=pg('card');
+    billedEditId = null; scheduleSave(); renderAll(); toast('已儲存');
+    return;
+  }
   var btn = ev.target.closest('button[data-act="del-card"]');
   if(!btn) return;
   state.cardTransactions = state.cardTransactions.filter(function(t){ return t.id!==btn.dataset.id; });
@@ -1259,24 +1410,45 @@ document.getElementById('c-pending-list').addEventListener('click', function(ev)
   renderAll();
 });
 var pendingBillIds = (state.ui && state.ui.pendingBillIds) || null;
-document.getElementById('c-settle').addEventListener('click', function(){
-  var pending = (state.cardTransactions||[]).filter(function(t){return !t.billedMonth;});
-  var cfTotal = cardFixedTotal(state.settings);
-  var instTotal = installmentTotal(state.settings);
-  if(pending.length===0 && cfTotal===0 && instTotal===0){ toast('目前沒有尚未出帳的刷卡紀錄'); return; }
+function settleBill(mo){
+  var pending = (state.cardTransactions||[]).filter(function(t){return !t.billedMonth && billDueMonth(t)===mo;});
+  if(!pending.length){ toast('這個月份沒有待結算的刷卡紀錄'); return; }
   var itemTotal = pending.reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+  var entry = (state.ledger||[]).find(function(e){return e.month===mo;});
+  var statusEl = document.getElementById('l-status');
+  state.ui = state.ui || {};
+  var formOpen = !!(entry && editingId && editingId===entry.id);
+  if(entry && !formOpen){
+    entry.credit = (Number(entry.credit)||0)+itemTotal;
+    pending.forEach(function(t){ t.billedMonth = mo; });
+    scheduleSave(); renderAll();
+    toast('已累加進 '+mo+' 月記帳的信用卡費 +'+fmt(itemTotal));
+    return;
+  }
+  if(formOpen){
+    var ids = pending.map(function(t){return t.id;}).filter(function(id){return !(pendingBillIds||[]).includes(id);});
+    if(!ids.length){ toast('這些金額已累加進編輯中的表單，請按「儲存本月記帳」'); return; }
+    var add = pending.filter(function(t){return ids.indexOf(t.id)>=0;}).reduce(function(s,t){return s+(Number(t.amount)||0);},0);
+    document.getElementById('l-credit').value = (Number(document.getElementById('l-credit').value)||0)+add;
+    pendingBillIds = ids.concat(pendingBillIds||[]); state.ui.pendingBillIds = pendingBillIds;
+    document.querySelector('#tabs button[data-tab="ledger"]').click();
+    statusEl.textContent = '已把刷卡明細 NT$'+fmt(add)+' 累加進編輯中的表單，請按「儲存本月記帳」完成';
+    statusEl.className = 'status-msg'; scheduleSave(); window.scrollTo({top:0, behavior:'smooth'});
+    return;
+  }
+  if(editingId){ toast('月記帳表單正在編輯其他月份，請先儲存或取消編輯'); return; }
+  var cfTotal = cardFixedTotal(state.settings), instTotal = installmentTotal(state.settings);
   var total = itemTotal + cfTotal + instTotal;
   pendingBillIds = pending.map(function(t){ return t.id; });
-  state.ui = state.ui || {};
-  state.ui.pendingBillIds = pendingBillIds;
+  state.ui.pendingBillIds = pendingBillIds; state.ui.pendingBillMonth = mo;
+  document.getElementById('l-month').value = mo;
   document.getElementById('l-credit').value = total;
   document.querySelector('#tabs button[data-tab="ledger"]').click();
-  var statusEl = document.getElementById('l-status');
-  statusEl.textContent = '已帶入信用卡金額 NT$'+fmt(total)+'（含刷卡明細 NT$'+fmt(itemTotal)+' ＋ 信用卡固定支出 NT$'+fmt(cfTotal)+' ＋ 分期本期應繳 NT$'+fmt(instTotal)+'），確認月份後按「儲存」即會自動標記刷卡明細為已出帳、分期扣一期';
+  statusEl.textContent = '已帶入 '+mo+' 信用卡費 NT$'+fmt(total)+'（刷卡明細 NT$'+fmt(itemTotal)+' ＋ 信用卡固定支出 NT$'+fmt(cfTotal)+' ＋ 分期本期應繳 NT$'+fmt(instTotal)+'），按「儲存」建立 '+mo+' 月記帳，並標記刷卡明細為已出帳、分期扣一期';
   statusEl.className = 'status-msg';
   scheduleSave();
   window.scrollTo({top:0, behavior:'smooth'});
-});
+}
 
 // ---------- stock (永豐) transactions ----------
 var STOCK_TYPE_LABELS = {buy:'買進', sell:'賣出', other_out:'其他支出', other_in:'其他收入'};
@@ -1303,14 +1475,7 @@ function renderStockPending(){
     hintEl.textContent = '';
   }
 }
-function renderStockSettled(){
-  var settled = (state.stockTransactions||[]).filter(function(t){return t.settledMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
-  var html='';
-  settled.slice(0,30).forEach(function(t){
-    html += txRow(t, stockTypeBadge(t.type), t.settledMonth+' 結算', '');
-  });
-  document.getElementById('st-settled-list').innerHTML = html || '<div class="hint">尚無已結算紀錄</div>';
-}
+function renderStockSettled(){ renderSettled('stock'); }
 document.getElementById('st-add').addEventListener('click', function(){
   var date = document.getElementById('st-date').value;
   var desc = document.getElementById('st-desc').value.trim();
@@ -1333,9 +1498,49 @@ document.getElementById('st-pending-list').addEventListener('click', function(ev
   renderAll();
 });
 var pendingStockIds = (state.ui && state.ui.pendingStockIds) || null;
+// 直接累計：若本月已有月記帳，就把尚未結算的金額加進該月並標記已結算（不用再跳去月記帳按儲存）
+function currentMonthStr(){var n=new Date();var m=n.getMonth()+1;return n.getFullYear()+'-'+(m<10?'0'+m:m);}
+function accumulateIntoLedger(kind){
+  var month = currentMonthStr();
+  var entry = (state.ledger||[]).find(function(e){return e.month===month;});
+  if(!entry) return false;
+  var list = kind==='stock' ? state.stockTransactions : state.miscTransactions;
+  var formOpen = (typeof editingId!=='undefined' && editingId && editingId===entry.id);
+  var queued = kind==='stock' ? (pendingStockIds||[]) : (pendingMiscIds||[]);
+  var pending = (list||[]).filter(function(t){return !t.settledMonth && !(formOpen && queued.indexOf(t.id)>=0);});
+  if(!pending.length){ if(formOpen && queued.length){ toast('這些金額已累加進編輯中的表單，請按「儲存本月記帳」'); return true; } return false; }
+  var out=0, inc=0;
+  pending.forEach(function(t){
+    var isInc = kind==='stock' ? !!STOCK_INCOME_TYPES[t.type] : t.type==='income';
+    if(isInc) inc += Number(t.amount)||0; else out += Number(t.amount)||0;
+  });
+  var fOut = kind==='stock' ? 'l-yfyout' : 'l-other', fIn = kind==='stock' ? 'l-yfyincome' : 'l-extra';
+  var kOut = kind==='stock' ? 'yfyOut' : 'other', kIn = kind==='stock' ? 'yfyIncome' : 'extra';
+  var label = kind==='stock' ? '永豐' : '額外收支';
+  if(formOpen){
+    // 月記帳表單正開著在編輯本月：加進表單目前的數字，按「儲存」才會寫入，避免被表單的舊數字蓋掉
+    document.getElementById(fOut).value = (Number(document.getElementById(fOut).value)||0)+out;
+    document.getElementById(fIn).value = (Number(document.getElementById(fIn).value)||0)+inc;
+    var ids = pending.map(function(t){return t.id;}).concat(queued);
+    if(kind==='stock'){ pendingStockIds = ids; state.ui = state.ui||{}; state.ui.pendingStockIds = ids; }
+    else { pendingMiscIds = ids; state.ui = state.ui||{}; state.ui.pendingMiscIds = ids; }
+    document.querySelector('#tabs button[data-tab="ledger"]').click();
+    var st = document.getElementById('l-status');
+    st.textContent = '已把'+label+'支出 NT$'+fmt(out)+'、收入 NT$'+fmt(inc)+' 累加進編輯中的表單，請按「儲存本月記帳」完成';
+    st.className = 'status-msg';
+    scheduleSave(); window.scrollTo({top:0, behavior:'smooth'});
+    return true;
+  }
+  entry[kOut] = (Number(entry[kOut])||0)+out; entry[kIn] = (Number(entry[kIn])||0)+inc;
+  pending.forEach(function(t){ t.settledMonth = month; });
+  scheduleSave(); renderAll();
+  toast('已累加進 '+month+' 月記帳：支出 +'+fmt(out)+'、收入 +'+fmt(inc));
+  return true;
+}
 document.getElementById('st-settle').addEventListener('click', function(){
   var pending = (state.stockTransactions||[]).filter(function(t){return !t.settledMonth;});
   if(pending.length===0){ toast('目前沒有尚未結算的永豐帳戶異動'); return; }
+  if(accumulateIntoLedger('stock')) return;
   var expenseTotal = pendingStockExpenseTotal();
   var incomeTotal = pendingStockIncomeTotal();
   pendingStockIds = pending.map(function(t){ return t.id; });
@@ -1379,14 +1584,7 @@ function renderMiscPending(){
     hintEl.textContent = '';
   }
 }
-function renderMiscSettled(){
-  var settled = (state.miscTransactions||[]).filter(function(t){return t.settledMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
-  var html='';
-  settled.slice(0,30).forEach(function(t){
-    html += txRow(t, miscTypeBadge(t.type), t.settledMonth+' 結算', '');
-  });
-  document.getElementById('mi-settled-list').innerHTML = html || '<div class="hint">尚無已結算紀錄</div>';
-}
+function renderMiscSettled(){ renderSettled('misc'); }
 document.getElementById('mi-add').addEventListener('click', function(){
   var date = document.getElementById('mi-date').value;
   var desc = document.getElementById('mi-desc').value.trim();
@@ -1408,10 +1606,93 @@ document.getElementById('mi-pending-list').addEventListener('click', function(ev
   scheduleSave();
   renderAll();
 });
+
+// ---------- 已結算歷史：新增／編輯／刪除（同步調整該月月記帳） ----------
+var settledEdit = null;
+function settledCfg(kind){
+  if(kind==='stock') return {key:'stockTransactions', list:'st-settled-list', outF:'yfyOut', inF:'yfyIncome',
+    types:[['buy','買進股票（支出）'],['sell','賣出股票（收入）'],['other_out','其他支出'],['other_in','其他收入']],
+    isIncome:function(ty){return !!STOCK_INCOME_TYPES[ty];}, badge:stockTypeBadge, def:'buy'};
+  return {key:'miscTransactions', list:'mi-settled-list', outF:'other', inF:'extra',
+    types:[['expense','支出（其他生活雜支）'],['income','收入（額外收入）']],
+    isIncome:function(ty){return ty==='income';}, badge:miscTypeBadge, def:'expense'};
+}
+function ledgerForMonth(m){ return (state.ledger||[]).find(function(e){return e.month===m;}); }
+function adjustLedgerFor(cfg,t,sign){
+  var e = ledgerForMonth(t.settledMonth); if(!e) return false;
+  var f = cfg.isIncome(t.type)?cfg.inF:cfg.outF;
+  e[f] = Math.max(0,(Number(e[f])||0)+sign*(Number(t.amount)||0));
+  return true;
+}
+function settledFormHtml(cfg,t){
+  var d = t||{date:'',desc:'',amount:'',type:cfg.def,settledMonth:currentMonthStr()};
+  var opts = cfg.types.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===d.type?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  return '<div class="settled-form"><div class="grid2">'+
+    '<div class="field"><label>日期</label><input data-f="date" type="date" value="'+escapeHtml(d.date||'')+'"></div>'+
+    '<div class="field"><label>項目／說明</label><input data-f="desc" type="text" value="'+escapeHtml(d.desc||'')+'"></div>'+
+    '<div class="field"><label>金額</label><input data-f="amount" type="number" inputmode="decimal" value="'+escapeHtml(String(d.amount))+'"></div>'+
+    '<div class="field"><label>類型</label><select data-f="type">'+opts+'</select></div>'+
+    '<div class="field"><label>歸屬月記帳月份</label><input data-f="month" type="month" value="'+escapeHtml(d.settledMonth||'')+'"></div>'+
+    '</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">'+
+    '<button class="btn" data-sact="save">'+(t?'儲存修改':'新增')+'</button>'+
+    '<button class="btn secondary" data-sact="cancel">取消</button></div>'+
+    '<div class="hint" style="margin-top:6px;">儲存後會同步調整該月份月記帳的金額；該月份必須已有月記帳。</div></div>';
+}
+function renderSettled(kind){
+  var cfg = settledCfg(kind);
+  var editing = settledEdit && settledEdit.kind===kind ? settledEdit.id : null;
+  var settled = (state[cfg.key]||[]).filter(function(t){return t.settledMonth;}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  var html = editing==='new' ? settledFormHtml(cfg,null)
+    : '<div style="margin:6px 0 4px;"><button class="btn secondary" data-sact="new">＋ 新增已結算紀錄</button></div>';
+  settled.slice(0,60).forEach(function(t){
+    if(editing===t.id){ html += settledFormHtml(cfg,t); return; }
+    html += setRow(escapeHtml(t.desc||'（未命名）')+' '+cfg.badge(t.type==='income'||t.type==='expense'?t.type:t.type),
+      (t.date||'')+' ・ '+t.settledMonth+' 結算','NT$ '+fmt(t.amount),
+      '<button class="tag-btn neutral" data-sact="edit" data-id="'+t.id+'">編輯</button><button class="tag-btn" data-sact="del" data-id="'+t.id+'">刪除</button>');
+  });
+  if(!settled.length && editing!=='new') html += '<div class="hint">尚無已結算紀錄</div>';
+  document.getElementById(cfg.list).innerHTML = html;
+}
+['stock','misc'].forEach(function(kind){
+  document.getElementById(settledCfg(kind).list).addEventListener('click', function(ev){
+    var btn = ev.target.closest('button[data-sact]'); if(!btn) return;
+    var cfg = settledCfg(kind), act = btn.dataset.sact, box = document.getElementById(cfg.list);
+    if(act==='new'){ settledEdit={kind:kind,id:'new'}; renderSettled(kind); return; }
+    if(act==='edit'){ settledEdit={kind:kind,id:btn.dataset.id}; renderSettled(kind); return; }
+    if(act==='cancel'){ settledEdit=null; renderSettled(kind); return; }
+    if(act==='del'){
+      var t = (state[cfg.key]||[]).find(function(x){return x.id===btn.dataset.id;}); if(!t) return;
+      var hasL = !!ledgerForMonth(t.settledMonth);
+      twoStep(btn,'刪除「'+(t.desc||'未命名')+'」NT$'+fmt(t.amount)+(hasL?'，並從 '+t.settledMonth+' 月記帳扣回':'')+'；5 秒內再按一次確認',function(){
+        adjustLedgerFor(cfg,t,-1);
+        state[cfg.key] = state[cfg.key].filter(function(x){return x.id!==t.id;});
+        scheduleSave(); renderAll(); toast('已刪除');
+      });
+      return;
+    }
+    if(act==='save'){
+      var g = function(f){ return box.querySelector('[data-f="'+f+'"]').value; };
+      var date=g('date'), desc=g('desc').trim(), amount=Number(g('amount'))||0, type=g('type'), month=g('month');
+      if(!date || amount<=0 || !month){ toast('請填寫日期、金額與月份'); return; }
+      if(!ledgerForMonth(month)){ toast(month+' 還沒有月記帳，請先建立該月記帳'); return; }
+      if(settledEdit.id==='new'){
+        var nt = {id:uid(), date:date, desc:desc, amount:amount, type:type, settledMonth:month};
+        state[cfg.key].push(nt); adjustLedgerFor(cfg,nt,1);
+      } else {
+        var ot = state[cfg.key].find(function(x){return x.id===settledEdit.id;}); if(!ot) return;
+        adjustLedgerFor(cfg,ot,-1);
+        ot.date=date; ot.desc=desc; ot.amount=amount; ot.type=type; ot.settledMonth=month;
+        adjustLedgerFor(cfg,ot,1);
+      }
+      settledEdit=null; scheduleSave(); renderAll(); toast('已儲存，月記帳已同步調整');
+    }
+  });
+});
 var pendingMiscIds = (state.ui && state.ui.pendingMiscIds) || null;
 document.getElementById('mi-settle').addEventListener('click', function(){
   var pending = (state.miscTransactions||[]).filter(function(t){return !t.settledMonth;});
   if(pending.length===0){ toast('目前沒有尚未結算的額外收支'); return; }
+  if(accumulateIntoLedger('misc')) return;
   var incomeTotal = pendingMiscIncomeTotal();
   var expenseTotal = pendingMiscExpenseTotal();
   pendingMiscIds = pending.map(function(t){ return t.id; });
@@ -1494,7 +1775,7 @@ document.getElementById('l-save').addEventListener('click', function(){
       if(t) t.billedMonth = entry.month;
     });
     pendingBillIds = null;
-    if(state.ui) state.ui.pendingBillIds = null;
+    if(state.ui){ state.ui.pendingBillIds = null; state.ui.pendingBillMonth = null; }
   }
   if(pendingStockIds){
     pendingStockIds.forEach(function(id){
@@ -1528,7 +1809,7 @@ document.getElementById('l-cancel').addEventListener('click', function(){
   pendingBillIds = null;
   pendingStockIds = null;
   pendingMiscIds = null;
-  if(state.ui){ state.ui.pendingBillIds = null; state.ui.pendingStockIds = null; state.ui.pendingMiscIds = null; }
+  if(state.ui){ state.ui.pendingBillIds = null; state.ui.pendingBillMonth = null; state.ui.pendingStockIds = null; state.ui.pendingMiscIds = null; }
   clearLedgerForm();
   scheduleSave();
 });
@@ -1692,6 +1973,35 @@ document.getElementById('s-export').addEventListener('click', function(){
 });
 document.getElementById('s-import-btn').addEventListener('click', function(){
   document.getElementById('s-import-file').click();
+});
+document.getElementById('s-patch-btn').addEventListener('click', function(){ document.getElementById('s-patch-file').click(); });
+document.getElementById('s-patch-file').addEventListener('change', function(ev){
+  var f = ev.target.files && ev.target.files[0]; ev.target.value='';
+  if(!f) return;
+  var hint = document.getElementById('s-patch-hint');
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var p = JSON.parse(rd.result), lines = [], miss = 0;
+      var tx = p.cardTransactions || {};
+      Object.keys(tx).forEach(function(id){
+        var t = (state.cardTransactions||[]).find(function(x){return x.id===id;});
+        if(!t){ miss++; return; }
+        Object.keys(tx[id]).forEach(function(k){ t[k] = tx[id][k]; });
+      });
+      var lg = p.ledger || {};
+      Object.keys(lg).forEach(function(m){
+        var e = (state.ledger||[]).find(function(x){return x.month===m;});
+        if(!e){ lines.push('找不到 '+m+' 月記帳，略過'); return; }
+        Object.keys(lg[m]).forEach(function(k){ lines.push(m+' 月記帳 '+k+'：'+e[k]+' → '+lg[m][k]); e[k] = lg[m][k]; });
+      });
+      lines.unshift('已修改刷卡明細 '+(Object.keys(tx).length-miss)+' 筆'+(miss?'（有 '+miss+' 筆找不到，略過）':''));
+      scheduleSave(); renderAll();
+      hint.textContent = lines.join('\n');
+      toast('校正檔已套用');
+    }catch(e){ hint.textContent = '校正檔格式錯誤：'+e.message; }
+  };
+  rd.readAsText(f);
 });
 document.getElementById('s-import-file').addEventListener('change', function(ev){
   var file = ev.target.files && ev.target.files[0];
@@ -1907,6 +2217,7 @@ if(pendingBillIds || pendingStockIds || pendingMiscIds){
       return s+(t?Number(t.amount)||0:0);
     },0) + cardFixedTotal(state.settings) + installmentTotal(state.settings);
     document.getElementById('l-credit').value = billTotal;
+    if(state.ui && state.ui.pendingBillMonth) document.getElementById('l-month').value = state.ui.pendingBillMonth;
     resumeParts.push('信用卡費 NT$'+fmt(billTotal));
   }
   if(pendingStockIds){
